@@ -7,6 +7,9 @@ namespace Application.Services.RequestService
 {
     public interface IRequestService
     {
-        Task CreateRequest(CreateRequestDto input);
+        Task CreateRequest (CreateRequestDto input);
+        Task UpdateRequest (Guid id ,UpdateRequestDto input);
+        Task<List<GetRequests>> GetRequests ();
+        Task UpdateTechnician(Guid requestId, Guid technicianId);
     }
 }

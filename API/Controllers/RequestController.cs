@@ -23,5 +23,29 @@ namespace API.Controllers
 
             return Ok();
         }
+
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateRequest (Guid id , UpdateRequestDto input)
+        {
+            await _requestService.UpdateRequest(id , input);
+
+            return Ok();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetRequests ()
+        {
+            var requests = await _requestService.GetRequests();
+
+            return Ok(requests);
+        }
+
+        [HttpPatch("{requestId}/{technicianId}")]
+        public async Task<IActionResult> UpdateTechnician (Guid requestId , Guid technicianId)
+        {
+            await _requestService.UpdateTechnician(requestId , technicianId);
+
+            return Ok();
+        }
     }
 }

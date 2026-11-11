@@ -1,0 +1,19 @@
+﻿using Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Application.Services.RequestService.Dto
+{
+    public class GetRequests
+    {
+        public Guid Id { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
+        public RequestStatus Status { get; set; }
+        public string UserName { get; set; }
+        public string? TechnicianName { get; set; }
+        public string CategoryName { get; set; }
+        public string Location { get; set; }
+    }
+}
