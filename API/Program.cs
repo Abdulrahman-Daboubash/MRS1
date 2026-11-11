@@ -1,5 +1,6 @@
 using Application.Repositories;
 using Application.Services.CategoryService;
+using Application.Services.RequestService;
 using Application.Services.RoleService;
 using Application.Services.UserService;
 using Infrastructre.Context;
@@ -77,6 +78,7 @@ builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepositor
 builder.Services.AddScoped(typeof(IUserService), typeof(UserService));
 builder.Services.AddScoped(typeof(IRoleService), typeof(RoleService));
 builder.Services.AddScoped(typeof(ICategoryService), typeof(CategoryService));
+builder.Services.AddScoped(typeof(IRequestService), typeof(RequestService));
 
 var app = builder.Build();
 

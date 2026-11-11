@@ -12,5 +12,6 @@ namespace Application.Services.CategoryService
         Task CreateCategory (CreateCategoryDto input);
         Task UpdateCategory (Guid id, CreateCategoryDto input);
         Task DeleteCategory (Guid id);
+
     }
 }

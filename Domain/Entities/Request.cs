@@ -11,7 +11,7 @@ namespace Domain.Entities
         public Guid Id { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
-        public RequestStatus Status { get; set; } = RequestStatus.New;
+        public RequestStatus Status { get; set; } 
 
         
         public Guid UserId { get; set; }
