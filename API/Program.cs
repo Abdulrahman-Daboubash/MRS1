@@ -50,7 +50,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "BSF API",
+        Title = "MRS API",
         Version = "v1"
     });
 
