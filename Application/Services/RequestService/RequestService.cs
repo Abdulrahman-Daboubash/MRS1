@@ -281,12 +281,9 @@ namespace Application.Services.RequestService
         public async Task<List<GetRequestsDto>> GetAssignedRequests()
         {
             var technician = _currentUser.UserId.Value;
-            var requests = _requestDetailtRepository.GetAll().Where(x => x.request.user.Id == technician).Include(x => x.request).Include(x => x.request.user).Include(x => x.request.category).Include(x => x.request.technician);
-
-            if (requests == null)
-            {
-                throw new Exception("You dont have requests");
-            }
+            var requests = _requestDetailtRepository.GetAll().Where(x => x.request.TechnicianId == technician)
+                .Include(x => x.request).Include(x => x.request.user)
+                .Include(x => x.request.category).Include(x => x.request.technician);
 
             var result = requests.Select(data => new GetRequestsDto
             {
@@ -333,11 +330,12 @@ namespace Application.Services.RequestService
                 Description = request.Description,
                 Status = request.Status,
                 UserName = request.user.Name,
-                TechnicianName = request.technician.Name,
+                TechnicianName = request.technician?.Name,
                 CategoryName = request.category.Name,
                 Location = requestDetail?.Location,
-                TechnicianNotes = requestDetail.TechnicianNotes,
+                TechnicianNotes = requestDetail?.TechnicianNotes,
                 CreatedAt = request.CreatedAt,
+                Rating = request.Rating,
                 History = request.requestHistory.OrderBy(x => x.CreatedOn)
                 .Select(x => new RequestHistoryDto
                 {

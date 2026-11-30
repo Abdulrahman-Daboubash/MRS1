@@ -14,7 +14,7 @@ namespace Application.Services.RequestService.Dto
         public string UserName { get; set; }
         public string? TechnicianName { get; set; }
         public string CategoryName { get; set; }
-        public string Location { get; set; }
+        public string? Location { get; set; }
         public string? TechnicianNotes { get; set; }
         public DateTime CreatedAt { get; set; }
         public int? Rating { get; set; }         

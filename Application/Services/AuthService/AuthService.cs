@@ -166,6 +166,11 @@ namespace Application.Services.AuthService
         {
             var refreshToken = await _tokenRepository.GetAll().FirstOrDefaultAsync(x => x.TokenStr == input.refreshToken && x.UserId == _currentUser.UserId.Value);
 
+            if(refreshToken == null)
+            {
+                return;
+            }
+
             _tokenRepository.Delete(refreshToken);
             await _tokenRepository.SaveChangesAsync();
         }
