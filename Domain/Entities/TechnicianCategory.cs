@@ -14,6 +14,5 @@ namespace Domain.Entities
         public Guid CategoryId { get; set; }
         [ForeignKey("CategoryId")]
         public Category category { get; set; }
-        public ICollection<Request> request { get; set; }
     }
 }

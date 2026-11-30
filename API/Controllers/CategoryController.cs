@@ -1,10 +1,12 @@
 ﻿using Application.Services.CategoryService;
 using Application.Services.CategoryService.Dto;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class CategoryController : ControllerBase
@@ -31,7 +33,7 @@ namespace API.Controllers
 
             return Ok(category);
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateCategory(CreateCategoryDto input)
         {
@@ -39,7 +41,7 @@ namespace API.Controllers
 
             return Ok();
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateCategory(Guid id, CreateCategoryDto input)
         {
@@ -47,7 +49,7 @@ namespace API.Controllers
 
             return Ok();
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCategory(Guid id)
         {

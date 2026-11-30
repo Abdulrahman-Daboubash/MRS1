@@ -7,7 +7,6 @@ using System.Text;
 
 namespace Domain.Entities
 {
-    [Index(nameof(RequestId), IsUnique = true)]
     public class RequestHistory
     {
         public Guid Id { get; set; }

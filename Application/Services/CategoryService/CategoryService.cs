@@ -112,7 +112,7 @@ namespace Application.Services.CategoryService
 
             if (input.Description != x)
             {
-                category.Name = input.Name;
+                category.Description = input.Description;
             }
 
             await _categoryRepository.UpdateAsync(category);

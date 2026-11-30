@@ -59,11 +59,14 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
+                    b.Property<int?>("Rating")
                         .HasColumnType("int");
 
-                    b.Property<Guid?>("TechnicianCategoryId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("RatingComment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<Guid?>("TechnicianId")
                         .HasColumnType("uniqueidentifier");
@@ -84,8 +87,6 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CategoryId1");
 
-                    b.HasIndex("TechnicianCategoryId");
-
                     b.HasIndex("TechnicianId");
 
                     b.HasIndex("UserId");
@@ -102,7 +103,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Location")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhotoURL")
@@ -112,9 +112,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("TechnicianNotes")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UserNotes")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -151,8 +148,7 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RequestId")
-                        .IsUnique();
+                    b.HasIndex("RequestId");
 
                     b.HasIndex("UserId");
 
@@ -269,11 +265,6 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CategoryId1")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Domain.Entities.TechnicianCategory", null)
-                        .WithMany("request")
-                        .HasForeignKey("TechnicianCategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Domain.Entities.User", "technician")
                         .WithMany()
                         .HasForeignKey("TechnicianId")
@@ -383,11 +374,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Role", b =>
                 {
                     b.Navigation("Users");
-                });
-
-            modelBuilder.Entity("Domain.Entities.TechnicianCategory", b =>
-                {
-                    b.Navigation("request");
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>

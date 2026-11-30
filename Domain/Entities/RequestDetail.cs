@@ -10,8 +10,7 @@ namespace Domain.Entities
     public class RequestDetail
     {
         public Guid Id { get; set; }
-        public string Location { get; set; }
-        public string? UserNotes { get; set; }
+        public string? Location { get; set; }
         public string? TechnicianNotes { get; set; }
         public Guid RequestId { get; set; }
         [ForeignKey("RequestId")]

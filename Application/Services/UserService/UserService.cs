@@ -1,4 +1,5 @@
 ﻿using Application.Repositories;
+using Application.Services.CurrentUserService;
 using Application.Services.UserService.Dto;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -13,9 +14,11 @@ namespace Application.Services.UserService
     public class UserService : IUserService
     {
         private readonly IGenericRepository<User> _userRepository;
-        public UserService(IGenericRepository<User> userRepository)
+        private readonly ICurrentUserSevice _currentUser;
+        public UserService(IGenericRepository<User> userRepository , ICurrentUserSevice currentUser)
         {
             _userRepository = userRepository;
+            _currentUser = currentUser;
         }
 
         public async Task CreateUser(CreateUserDto input)
@@ -35,7 +38,7 @@ namespace Application.Services.UserService
                 Name = input.Name,
                 Email = input.Email.ToLower().Trim(),
                 PhoneNumber = input.PhoneNumber.Trim(),
-                Location = input.Location.ToLower().Trim(),
+                Location = input.Location?.ToLower().Trim(),
                 RoleId = input.RoleId,
             };
 
@@ -61,6 +64,11 @@ namespace Application.Services.UserService
 
         public async Task<GetUserDto> GetUserbyId(Guid id)
         {
+            if(_currentUser.UserId != id && _currentUser.Role != "Admin")
+            {
+                throw new UnauthorizedAccessException();
+            }
+
             var data = await _userRepository.GetByIdAsync(id);
 
             if (data == null)
@@ -117,6 +125,12 @@ namespace Application.Services.UserService
 
         public async Task UpdateUser(Guid id, UpdateUserDto input)
         {
+
+            if (_currentUser.UserId != id && _currentUser.Role != "Admin")
+            {
+                throw new UnauthorizedAccessException();
+            }
+
             if (await _userRepository.GetAll().AnyAsync(x => x.Email == input.Email.ToLower().Trim() && x.Id != id))
             {
                 throw new Exception("Email Already Exist");
@@ -165,15 +179,6 @@ namespace Application.Services.UserService
             }/*else
             {
                 user.Location = user.Location;
-            }*/
-
-            if (input.Password != x) { 
-            var passwordHasher = new PasswordHasher<User>();
-            user.Password = passwordHasher.HashPassword(user, input.Password);
-            }/*else
-            {
-                var passwordHasher = new PasswordHasher<User>();
-                user.Password = passwordHasher.HashPassword(user, user.Password);
             }*/
 
             await _userRepository.UpdateAsync(user);

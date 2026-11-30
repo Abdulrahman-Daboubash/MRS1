@@ -1,11 +1,15 @@
 using Application.Repositories;
+using Application.Services.AuthService;
 using Application.Services.CategoryService;
+using Application.Services.CurrentUserService;
 using Application.Services.RequestService;
 using Application.Services.RoleService;
+using Application.Services.TechnicianService;
 using Application.Services.UserService;
 using Infrastructre.Context;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
+using Infrastructure.Services.CurrentUserService;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -79,6 +83,9 @@ builder.Services.AddScoped(typeof(IUserService), typeof(UserService));
 builder.Services.AddScoped(typeof(IRoleService), typeof(RoleService));
 builder.Services.AddScoped(typeof(ICategoryService), typeof(CategoryService));
 builder.Services.AddScoped(typeof(IRequestService), typeof(RequestService));
+builder.Services.AddScoped(typeof(ITechnicianService), typeof(TechnicianService));
+builder.Services.AddScoped(typeof(IAuthService), typeof(AuthService));
+builder.Services.AddScoped(typeof(ICurrentUserSevice), typeof(CurrentUserService));
 
 var app = builder.Build();
 

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Application.Services.RequestService.Dto
 {
-    public class GetRequests
+    public class GetRequestsDto
     {
         public Guid Id { get; set; }
         public string Title { get; set; }
