@@ -48,7 +48,7 @@ namespace API.Controllers
         }
 
         [HttpDelete]
-        public async Task<IActionResult> LogOut (RefreshTokenDto input)
+        public async Task<IActionResult> LogOut ([FromBody] RefreshTokenDto input)
         {
             await _authService.LogOut(input);
 

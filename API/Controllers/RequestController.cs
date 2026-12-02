@@ -20,7 +20,7 @@ namespace API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateRequests (CreateRequestDto input)
+        public async Task<IActionResult> CreateRequests ([FromForm] CreateRequestDto input)
         {
             await _requestService.CreateRequest(input);
 
@@ -28,7 +28,7 @@ namespace API.Controllers
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateRequest (Guid id , UpdateRequestDto input)
+        public async Task<IActionResult> UpdateRequest (Guid id ,[FromForm] UpdateRequestDto input)
         {
             await _requestService.UpdateRequest(id , input);
 
@@ -60,7 +60,7 @@ namespace API.Controllers
         }
         [Authorize(Roles = "Admin,Technician")]
         [HttpPatch("{id}/Status")]
-        public async Task<IActionResult> UpdateStatus(Guid id , UpdateStatusDto input)
+        public async Task<IActionResult> UpdateStatus(Guid id ,[FromBody] UpdateStatusDto input)
         {
             await _requestService.UpdateStatus(id , input);
 
@@ -90,9 +90,33 @@ namespace API.Controllers
         }
 
         [HttpPatch("{id}/Close")]
-        public async Task<IActionResult> CloseRequest(Guid id, CloseRequestDto input)
+        public async Task<IActionResult> CloseRequest(Guid id,[FromBody] CloseRequestDto input)
         {
             await _requestService.CloseRequest(id, input);
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteRequest (Guid id)
+        {
+            await _requestService.DeleteRequest(id);
+
+            return Ok();
+        }
+
+        [HttpPatch("DeleteImage/{id}")]
+        public async Task<IActionResult> DeleteImage (Guid id)
+        {
+            await _requestService.DeleteImage(id);
+
+            return Ok();
+        }
+
+        [HttpPatch("UpdateImage/{id}")]
+        public async Task<IActionResult> UpdateImage(Guid id ,[FromForm] IFormFile image)
+        {
+            await _requestService.UpdateImage(id , image);
+
             return Ok();
         }
     }

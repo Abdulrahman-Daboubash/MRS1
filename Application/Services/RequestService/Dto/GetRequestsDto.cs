@@ -1,4 +1,5 @@
 ﻿using Domain.Enums;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,5 +16,6 @@ namespace Application.Services.RequestService.Dto
         public string? TechnicianName { get; set; }
         public string CategoryName { get; set; }
         public string Location { get; set; }
+        public string? Image {  get; set; }
     }
 }

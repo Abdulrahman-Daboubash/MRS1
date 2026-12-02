@@ -33,29 +33,5 @@ namespace API.Controllers
 
             return Ok(category);
         }
-        [Authorize(Roles = "Admin")]
-        [HttpPost]
-        public async Task<IActionResult> CreateCategory(CreateCategoryDto input)
-        {
-            await _categoryService.CreateCategory(input);
-
-            return Ok();
-        }
-        [Authorize(Roles = "Admin")]
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateCategory(Guid id, CreateCategoryDto input)
-        {
-            await _categoryService.UpdateCategory(id, input);
-
-            return Ok();
-        }
-        [Authorize(Roles = "Admin")]
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteCategory(Guid id)
-        {
-            await _categoryService.DeleteCategory(id);
-
-            return Ok();
-        }
     }
 }

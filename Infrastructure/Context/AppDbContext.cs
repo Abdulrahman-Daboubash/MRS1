@@ -24,28 +24,28 @@ namespace Infrastructre.Context
         {
             base.OnModelCreating(modelBuilder);
 
-            
+
             modelBuilder.Entity<Request>()
                 .HasOne(r => r.user)
-                .WithMany() 
+                .WithMany()
                 .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            
+
             modelBuilder.Entity<Request>()
                 .HasOne(r => r.technician)
                 .WithMany()
                 .HasForeignKey(r => r.TechnicianId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-           
+
             modelBuilder.Entity<Request>()
                 .HasOne(r => r.category)
                 .WithMany()
                 .HasForeignKey(r => r.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            
+
             var relationShips = modelBuilder.Model
                 .GetEntityTypes().SelectMany(e => e.GetForeignKeys());
 
@@ -53,6 +53,8 @@ namespace Infrastructre.Context
             {
                 relationship.DeleteBehavior = DeleteBehavior.Restrict;
             }
+
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         }
     }
 }

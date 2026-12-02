@@ -9,9 +9,5 @@ namespace Application.Services.CategoryService
     {
         Task<List<GetCategoryDto>> GetCategories(string? name);
         Task<GetCategoryDto> GetCategoryById (Guid id);
-        Task CreateCategory (CreateCategoryDto input);
-        Task UpdateCategory (Guid id, CreateCategoryDto input);
-        Task DeleteCategory (Guid id);
-
     }
 }

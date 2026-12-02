@@ -1,4 +1,5 @@
 ﻿using Domain.Enums;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,5 +20,6 @@ namespace Application.Services.RequestService.Dto
         public DateTime CreatedAt { get; set; }
         public int? Rating { get; set; }         
         public List<RequestHistoryDto> History { get; set; }
+        public string? Image { get; set; }
     }
 }

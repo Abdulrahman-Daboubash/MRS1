@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261108080803_FixUserId1Relation")]
-    partial class FixUserId1Relation
+    [Migration("20261201162442_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -31,6 +31,9 @@ namespace Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("CategoryType")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
@@ -41,6 +44,64 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("009deb0a-2249-4cff-887f-a05e9bbd5dc7"),
+                            CategoryType = 1,
+                            Description = "Issues with lighting fixtures, power outlets, circuit breakers, and internal wiring.",
+                            Name = "Electrical"
+                        },
+                        new
+                        {
+                            Id = new Guid("b82a2b34-1385-4105-a189-4bf076aaacc5"),
+                            CategoryType = 2,
+                            Description = "Water leaks, clogged drains, faulty faucets, and water heater malfunctions.",
+                            Name = "Plumbing"
+                        },
+                        new
+                        {
+                            Id = new Guid("3530c821-24b0-40d8-ad52-2420284d7a16"),
+                            CategoryType = 3,
+                            Description = "Heating or cooling issues, air conditioner refrigerant or water leaks, and filter maintenance.",
+                            Name = "HVAC"
+                        },
+                        new
+                        {
+                            Id = new Guid("707778e1-ab36-4589-be46-df22d7cd270d"),
+                            CategoryType = 4,
+                            Description = "Broken locks, hinges, doors, windows, and wooden fixtures or furniture.",
+                            Name = "Carpentry & Doors"
+                        },
+                        new
+                        {
+                            Id = new Guid("b3f717c3-1496-4d01-ac90-a29b7fba7628"),
+                            CategoryType = 5,
+                            Description = "Internet outages, Wi-Fi access point issues, printers, and workstation hardware or software problems.",
+                            Name = "IT & Network"
+                        },
+                        new
+                        {
+                            Id = new Guid("79b60a18-a95d-4ce2-9934-14f573ba8457"),
+                            CategoryType = 6,
+                            Description = "Operational faults in site appliances or specialized equipment.",
+                            Name = "Appliances & Equipment"
+                        },
+                        new
+                        {
+                            Id = new Guid("3ff5a657-0a59-46c3-b616-ef386612b6b0"),
+                            CategoryType = 7,
+                            Description = "Minor repairs and upkeep that do not fall under a specific trade, such as touch-up painting or basic finishing.",
+                            Name = "General Maintenance"
+                        },
+                        new
+                        {
+                            Id = new Guid("3469b944-934c-47ed-b2fd-e257dc2712a9"),
+                            CategoryType = 8,
+                            Description = "Maintenance requests that do not fit any of the predefined categories or require manual triage by an admin.",
+                            Name = "Other"
+                        });
                 });
 
             modelBuilder.Entity("Domain.Entities.Request", b =>
@@ -62,11 +123,14 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
+                    b.Property<int?>("Rating")
                         .HasColumnType("int");
 
-                    b.Property<Guid?>("TechnicianCategoryId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("RatingComment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<Guid?>("TechnicianId")
                         .HasColumnType("uniqueidentifier");
@@ -87,8 +151,6 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CategoryId1");
 
-                    b.HasIndex("TechnicianCategoryId");
-
                     b.HasIndex("TechnicianId");
 
                     b.HasIndex("UserId");
@@ -105,7 +167,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Location")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhotoURL")
@@ -115,11 +176,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("TechnicianNotes")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UserNotes")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -156,8 +212,7 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RequestId")
-                        .IsUnique();
+                    b.HasIndex("RequestId");
 
                     b.HasIndex("UserId");
 
@@ -274,11 +329,6 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CategoryId1")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Domain.Entities.TechnicianCategory", null)
-                        .WithMany("request")
-                        .HasForeignKey("TechnicianCategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Domain.Entities.User", "technician")
                         .WithMany()
                         .HasForeignKey("TechnicianId")
@@ -388,11 +438,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Role", b =>
                 {
                     b.Navigation("Users");
-                });
-
-            modelBuilder.Entity("Domain.Entities.TechnicianCategory", b =>
-                {
-                    b.Navigation("request");
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>

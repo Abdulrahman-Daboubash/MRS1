@@ -3,7 +3,9 @@ using Application.Services.CurrentUserService;
 using Application.Services.RequestService.Dto;
 using Domain.Entities;
 using Domain.Enums;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,8 +21,10 @@ namespace Application.Services.RequestService
         private readonly IGenericRepository<Role> _roleRepository;
         private readonly ICurrentUserSevice _currentUser;
         private readonly IGenericRepository<TechnicianCategory> _technicianRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IConfiguration _configuration;
 
-        public RequestService (IGenericRepository<Request> requestRepository , IGenericRepository<RequestDetail> requestDetailtRepository , IGenericRepository<RequestHistory> requestHistoryRepository , IGenericRepository<User> userRepository , IGenericRepository<Role> roleRepository , ICurrentUserSevice currentUser , IGenericRepository<TechnicianCategory> technicianRepository)
+        public RequestService (IGenericRepository<Request> requestRepository , IGenericRepository<RequestDetail> requestDetailtRepository , IGenericRepository<RequestHistory> requestHistoryRepository , IGenericRepository<User> userRepository , IGenericRepository<Role> roleRepository , ICurrentUserSevice currentUser , IGenericRepository<TechnicianCategory> technicianRepository, IHttpContextAccessor httpContextAccessor , IConfiguration configuration)
         {
             _requestRepository = requestRepository;
             _requestDetailtRepository = requestDetailtRepository;
@@ -29,6 +33,8 @@ namespace Application.Services.RequestService
             _roleRepository = roleRepository;
             _currentUser = currentUser;
             _technicianRepository = technicianRepository;
+            _httpContextAccessor = httpContextAccessor;
+            _configuration = configuration;
         }
 
         public async Task CreateRequest(CreateRequestDto input)
@@ -48,6 +54,13 @@ namespace Application.Services.RequestService
             await _requestRepository.InsertAsync(request);
             await _requestRepository.SaveChangesAsync();
 
+            string? imageUrl = null;
+
+            if (input.Image != null)
+            {
+                imageUrl = await UploadImage(input.Image);
+            }
+
             var requestDetails = new RequestDetail
             {
                 Id = Guid.NewGuid() ,
@@ -55,7 +68,7 @@ namespace Application.Services.RequestService
                 RequestId = request.Id,
                 //UserNotes = null,
                // TechnicianNotes = null,
-               // PhotoURL = null
+               PhotoURL = imageUrl
             };
 
             await _requestDetailtRepository.InsertAsync(requestDetails);
@@ -91,7 +104,8 @@ namespace Application.Services.RequestService
                 UserName = data.request.user.Name,
                 TechnicianName = data.request.technician.Name,
                 CategoryName = data.request.category.Name,
-                Location = data.Location
+                Location = data.Location,
+                Image = data.PhotoURL
             }).ToList();
 
             return result;
@@ -111,7 +125,8 @@ namespace Application.Services.RequestService
                 UserName = data.request.user.Name,
                 TechnicianName = data.request.technician.Name,
                 CategoryName = data.request.category.Name,
-                Location = data.Location
+                Location = data.Location,
+                Image= data.PhotoURL
             }).ToList();
 
             return result;
@@ -153,14 +168,28 @@ namespace Application.Services.RequestService
                 request.CategoryId = input.CategoryId.Value;
             }
 
-            if (input.Location != null && requestDetail != null)
+            string? oldPhotoUrl = null;
+
+            if ((input.Location != null || input.Image != null) && requestDetail != null)
             {
-                requestDetail.Location = input.Location;
+                if (input.Location != null)
+                {
+                    requestDetail.Location = input.Location;
+                }
+
+                if (input.Image != null)
+                {
+                    oldPhotoUrl = requestDetail.PhotoURL;                     
+                    requestDetail.PhotoURL = await UploadImage(input.Image);  
+                }
+
                 await _requestDetailtRepository.UpdateAsync(requestDetail);
             }
 
             await _requestRepository.UpdateAsync(request);
             await _requestRepository.SaveChangesAsync();
+
+            DeleteImageFile(oldPhotoUrl);
         }
 
         public async Task UpdateStatus(Guid id, UpdateStatusDto input)
@@ -294,7 +323,8 @@ namespace Application.Services.RequestService
                 UserName = data.request.user.Name,
                 TechnicianName = data.request.technician.Name,
                 CategoryName = data.request.category.Name,
-                Location = data.Location
+                Location = data.Location,
+                Image = data.PhotoURL
             }).ToList();
 
             return result;
@@ -336,6 +366,7 @@ namespace Application.Services.RequestService
                 TechnicianNotes = requestDetail?.TechnicianNotes,
                 CreatedAt = request.CreatedAt,
                 Rating = request.Rating,
+                Image = requestDetail?.PhotoURL,
                 History = request.requestHistory.OrderBy(x => x.CreatedOn)
                 .Select(x => new RequestHistoryDto
                 {
@@ -424,6 +455,156 @@ namespace Application.Services.RequestService
             await _requestRepository.UpdateAsync(request);
             await _requestHistoryRepository.InsertAsync(history);
             await _requestRepository.SaveChangesAsync();
+        }
+
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
+        private const long MaxImageSize = 5 * 1024 * 1024;   
+
+        private async Task<string> UploadImage(IFormFile image)
+        {
+            var extension = Path.GetExtension(image.FileName).ToLowerInvariant();
+
+            if (!AllowedExtensions.Contains(extension))
+            {
+                throw new Exception("Only JPG, PNG or WEBP images are allowed");
+            }
+
+            if (image.Length > MaxImageSize)
+            {
+                throw new Exception("Image must be 5 MB or less");
+            }
+
+            var baseUploadPath = _configuration["FileStorage:UploadPath"];
+            var uploadFolder = Path.Combine(baseUploadPath, "Requests");
+            Directory.CreateDirectory(uploadFolder);   
+
+            var fileName = $"{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(uploadFolder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await image.CopyToAsync(stream);
+            }
+
+            var httpRequest = _httpContextAccessor.HttpContext.Request;
+            var baseUrl = $"{httpRequest.Scheme}://{httpRequest.Host}";
+
+            return $"{baseUrl}/External/Requests/{fileName}";
+        }
+
+        private void DeleteImageFile (string? imageUrl)
+        {
+            if(string.IsNullOrEmpty(imageUrl))
+            {
+                return;
+            }
+
+                var fileName = Path.GetFileName(imageUrl);
+                var baseUploadPath = _configuration["FileStorage:UploadPath"];
+                var filePath = Path.Combine(baseUploadPath, "Requests", fileName);
+
+                if (File.Exists(filePath))
+                {
+                    File.Delete(filePath);
+                }
+        }
+
+        public async Task UpdateImage(Guid requestId, IFormFile image)
+        {
+            var detail = await _requestDetailtRepository.GetAll()
+                .Include(x => x.request)
+                .FirstOrDefaultAsync(x => x.RequestId == requestId);
+
+            if (detail == null)
+            {
+                throw new Exception("Request not found");
+            }
+
+            if (_currentUser.UserId != detail.request.UserId)
+            {
+                throw new UnauthorizedAccessException();
+            }
+
+            if (detail.request.Status != RequestStatus.New)
+            {
+                throw new Exception("You cannot modify the request");
+            }
+
+            var oldPhotoUrl = detail.PhotoURL;
+            detail.PhotoURL = await UploadImage(image);
+
+            await _requestDetailtRepository.UpdateAsync(detail);
+            await _requestDetailtRepository.SaveChangesAsync();
+
+            DeleteImageFile(oldPhotoUrl);
+        }
+
+        public async Task DeleteRequest(Guid id)
+        {
+            var request = await _requestRepository.GetByIdAsync(id);
+            
+            if (request == null)
+            {
+                throw new Exception("Request not found");
+            }
+
+            if (request.UserId != _currentUser.UserId && _currentUser.Role != "Admin")
+            {
+                throw new UnauthorizedAccessException();
+            }
+
+            if (request.Status != RequestStatus.New)
+            {
+                throw new Exception("Only new requests can be deleted");
+            }
+
+            var requestDetail = await _requestDetailtRepository.GetAll().FirstOrDefaultAsync(x => x.RequestId == id);
+
+            var histories = await _requestHistoryRepository.GetAll()
+                .Where(x => x.RequestId == id)
+                .ToListAsync();
+
+            foreach (var history in histories)
+            {
+                _requestHistoryRepository.Delete(history);
+            }
+
+            var photoUrl = requestDetail?.PhotoURL;
+
+            if (requestDetail != null)
+            {
+                _requestDetailtRepository.Delete(requestDetail);
+            }
+
+            _requestRepository.Delete(request);
+            await _requestRepository.SaveChangesAsync();
+
+            DeleteImageFile(photoUrl);
+        }
+
+        public async Task DeleteImage(Guid requestId)
+        {
+            
+            var request = await _requestDetailtRepository.GetAll().Include(x => x.request).FirstOrDefaultAsync(x => x.RequestId == requestId);
+
+            if (request == null)
+            {
+                throw new Exception("Request not found");
+            }
+
+            if (_currentUser.UserId != request.request.UserId)
+            {
+                throw new UnauthorizedAccessException();
+            }
+
+            if (request.PhotoURL != null)
+            {
+                DeleteImageFile(request.PhotoURL);
+                request.PhotoURL = null;
+
+                await _requestDetailtRepository.UpdateAsync(request);
+                await _requestDetailtRepository.SaveChangesAsync();
+            }
         }
     }
 }
